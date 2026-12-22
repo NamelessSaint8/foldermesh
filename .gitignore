@@ -12,3 +12,4 @@
 /.wolf/skills-manifest.json
 /.wolf/cron-manifest.json
 **/__pycache__/
+/*.hprof

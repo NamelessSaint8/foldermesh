@@ -7,7 +7,7 @@ case "$PLATFORM_NAME" in
     *) echo "Unsupported iOS SDK: $PLATFORM_NAME" >&2; exit 1 ;;
 esac
 export PATH="$HOME/.cargo/bin:$PATH"
-export CARGO_TARGET_DIR="$DERIVED_FILE_DIR/cargo"
+export CARGO_TARGET_DIR="$BUILD_DIR/foldermesh-cargo"
 cd "$SRCROOT/../.."
 cargo clippy --locked --target "$target" -p foldermesh --bin foldermesh -- -D warnings
 if [[ "$CONFIGURATION" == Debug ]]; then

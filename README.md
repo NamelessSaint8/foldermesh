@@ -1,6 +1,6 @@
 # Foldermesh
 
-Foldermesh is a four-platform LAN folder sync project. The current milestone proves that the Slint app can commit a record in embedded Turso, close the database, reopen it, and show the recovered record. See the [MVP plan](MVP-PLAN.md) and [verification record](.planning/phases/00-bootstrap/00-01-VERIFICATION.md) for acceptance and evidence.
+Foldermesh is a four-platform LAN folder sync project. The current milestone proves that the Slint app can commit a record in embedded Turso, close the database, reopen it, and show the recovered record. See the [MVP plan](MVP-PLAN.md) and [verification record](.planning/phases/01-bootstrap/01-01-VERIFICATION.md) for acceptance and evidence.
 
 ```sh
 cargo build --locked --workspace

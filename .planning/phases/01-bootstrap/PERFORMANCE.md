@@ -1,4 +1,4 @@
-# Performance reference protocol
+# MVP performance reference protocol
 
 Use release builds and an already-connected peer on the same LAN. Record the switch or Wi-Fi band, measured RTT, desktop CPU, logical cores, memory, SSD model and filesystem, and the OS version and build on each of the four reference devices.
 

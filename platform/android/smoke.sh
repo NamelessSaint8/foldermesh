@@ -10,7 +10,7 @@ adb shell am start -W "$app/android.app.NativeActivity"
 for _ in {1..60}; do
     if adb shell run-as "$app" cat files/smoke.txt 2>/dev/null | grep -Fxq 'Foldermesh database reopened successfully'; then
         adb shell input keyevent KEYCODE_HOME
-        result=$(adb shell am instrument -w "$app.test/$app.ProviderSmoke")
+        result=$(adb shell am instrument -w -r "$app.test/$app.ProviderSmoke")
         printf '%s\n' "$result"
         grep -Fq 'Foldermesh provider smoke passed' <<< "$result"
         grep -Fq 'INSTRUMENTATION_CODE: -1' <<< "$result"
