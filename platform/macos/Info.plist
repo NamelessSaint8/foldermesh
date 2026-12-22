@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>CFBundleIdentifier</key><string>dev.foldermesh.smoke</string>
+    <key>CFBundleExecutable</key><string>foldermesh</string>
+    <key>CFBundleDisplayName</key><string>Foldermesh</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>NSLocalNetworkUsageDescription</key><string>Foldermesh connects to approved devices on your local network.</string>
+</dict></plist>

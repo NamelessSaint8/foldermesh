@@ -1,0 +1,17 @@
+export component SmokeWindow inherits Window {
+    title: "Foldermesh";
+    preferred-width: 440px;
+    preferred-height: 200px;
+    in property <string> status: "Checking embedded database…";
+
+    VerticalLayout {
+        padding: 24px;
+        Text {
+            text: root.status;
+            color: #182134;
+            vertical-alignment: center;
+            wrap: word-wrap;
+        }
+    }
+    background: #f6f8fc;
+}

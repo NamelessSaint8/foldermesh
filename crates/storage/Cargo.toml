@@ -1,0 +1,13 @@
+[package]
+name = "foldermesh-storage"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+foldermesh-sync-core = { path = "../sync-core" }
+turso = { version = "=0.6.0", default-features = false }
+
+[dev-dependencies]
+pollster = "=0.4.0"
+tempfile = "3"

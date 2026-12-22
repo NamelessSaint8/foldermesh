@@ -1,0 +1,177 @@
+name: Foldermesh checks
+
+on:
+  pull_request:
+    branches: [main]
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  code-health:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CS_DISABLE_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install pinned CodeScene CLI
+        run: |
+          archive="$RUNNER_TEMP/cs.zip"
+          curl --fail --silent --show-error --location --retry 3 --proto '=https' \
+            https://downloads.codescene.io/enterprise/cli/cs-linux-amd64-ef04f6d3e35c4702b2c1cb2b329f925df7a7ae7f.zip -o "$archive"
+          echo "83c6f58264cb4483e77416a768034801b3ffd2f3a6a17fa82fca54705541e761  $archive" | sha256sum --check
+          unzip -p "$archive" cs > "$RUNNER_TEMP/cs"
+          chmod +x "$RUNNER_TEMP/cs"
+          "$RUNNER_TEMP/cs" version
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Compare candidate under the checked-in rules
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          CS_ACCESS_TOKEN: ${{ secrets.CS_ACCESS_TOKEN }}
+        run: python3 .github/scripts/code_health.py "$BASE_SHA" "$GITHUB_SHA"
+
+  rust-quality:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+
+  core-coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: cargo install cargo-llvm-cov --version 0.9.4 --locked
+      - run: cargo llvm-cov --locked -p foldermesh-sync-core --fail-under-lines 90
+      - run: cargo llvm-cov --locked -p foldermesh-storage --fail-under-lines 90
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: cargo build --locked --workspace
+      - run: ./platform/windows/smoke.ps1 target/debug/foldermesh.exe
+      - run: Compress-Archive -LiteralPath target/debug/foldermesh.exe -DestinationPath Foldermesh-windows-x64.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Foldermesh-windows-x64
+          path: Foldermesh-windows-x64.zip
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: test "$(uname -m)" = arm64
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+      - run: cargo build --locked --workspace
+      - run: bash platform/macos/smoke.sh "$RUNNER_TEMP" target/debug/foldermesh
+      - run: ditto -c -k --keepParent "$RUNNER_TEMP/Foldermesh.app" "$RUNNER_TEMP/Foldermesh-macos-arm64.zip"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Foldermesh-macos-arm64
+          path: ${{ runner.temp }}/Foldermesh-macos-arm64.zip
+          if-no-files-found: error
+
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+      - name: Generate the app and File Provider project
+        run: |
+          archive="$RUNNER_TEMP/xcodegen.zip"
+          curl --fail --silent --show-error --location --retry 3 --proto '=https' \
+            https://github.com/yonaskolb/XcodeGen/releases/download/2.44.1/xcodegen.zip -o "$archive"
+          echo "a2e905fb68446e9bb4008cdfe2e13e3f176d0cbcca828b71770f8e53fca91b73  $archive" | shasum -a 256 -c
+          unzip -q "$archive" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate --spec platform/ios/project.yml
+      - run: xcodebuild -project platform/ios/Foldermesh.xcodeproj -scheme Foldermesh -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ios" CODE_SIGNING_ALLOWED=NO build
+      - run: xcodebuild -project platform/ios/Foldermesh.xcodeproj -scheme Foldermesh -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/ios" CODE_SIGNING_ALLOWED=NO build
+      - run: bash platform/ios/smoke-simulator.sh "$RUNNER_TEMP/ios/Build/Products/Debug-iphonesimulator/Foldermesh.app"
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          gradle-version: '8.9'
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.2.12479018' 'platform-tools'
+      - run: rustup target add aarch64-linux-android x86_64-linux-android
+      - run: cargo install cargo-ndk --version 4.1.2 --locked
+      - name: Build arm64 and emulator libraries and APKs
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          cargo ndk -t arm64-v8a -t x86_64 -p 26 clippy --locked -p foldermesh --lib -- -D warnings
+          cargo ndk -t arm64-v8a -t x86_64 -p 26 -o platform/android/build/jniLibs build --locked -p foldermesh --lib
+          gradle -p platform/android --no-daemon assembleDebug assembleDebugAndroidTest
+      - name: Enable KVM for the Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash platform/android/smoke.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Foldermesh-android-debug
+          path: platform/android/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  platform-builds:
+    if: ${{ always() }}
+    needs: [windows, macos, ios, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require all four builds and smoke tests
+        env:
+          WINDOWS: ${{ needs.windows.result }}
+          MACOS: ${{ needs.macos.result }}
+          IOS: ${{ needs.ios.result }}
+          ANDROID: ${{ needs.android.result }}
+        run: test "$WINDOWS/$MACOS/$IOS/$ANDROID" = success/success/success/success

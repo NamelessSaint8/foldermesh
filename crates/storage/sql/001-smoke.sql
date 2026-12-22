@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS smoke_record (
+    id INTEGER PRIMARY KEY,
+    value TEXT NOT NULL
+);

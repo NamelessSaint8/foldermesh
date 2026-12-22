@@ -1,0 +1,41 @@
+name: Foldermesh
+options:
+  deploymentTarget:
+    iOS: '17.0'
+settings:
+  base:
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    SWIFT_VERSION: '5.0'
+targets:
+  Foldermesh:
+    type: application
+    platform: iOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.foldermesh.smoke
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: AppGroup.entitlements
+    dependencies:
+      - target: FoldermeshFiles
+        embed: true
+    postBuildScripts:
+      - path: cargo-build.sh
+        name: Build Rust executable
+        basedOnDependencyAnalysis: false
+  FoldermeshFiles:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Files
+        excludes: [Info.plist]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.foldermesh.smoke.files
+        INFOPLIST_FILE: Files/Info.plist
+        CODE_SIGN_ENTITLEMENTS: AppGroup.entitlements
+        SKIP_INSTALL: YES
+schemes:
+  Foldermesh:
+    build:
+      targets:
+        Foldermesh: all
