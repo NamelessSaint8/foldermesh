@@ -7,7 +7,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-SOURCE_ROOTS = ("crates/", "platform/", ".github/scripts/")
+SOURCE_ROOTS = ("crates/", "platform/", ".github/scripts/", "tools/")
 SOURCE_SUFFIXES = {".rs", ".swift", ".kt", ".kts", ".java", ".py"}
 EXCLUDED_PARTS = {"build", "generated", "vendor", "target", "code-health-fixtures"}
 

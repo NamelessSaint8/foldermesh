@@ -10,7 +10,7 @@ Milestone 0 builds the workspace, proves an embedded database round trip and nat
 
 | Decision | Reason |
 | --- | --- |
-| Keep Milestone 0 as GSD phase `00` | The roadmap follows the existing MVP numbering. |
+| Map MVP Milestone 0 to GSD phase `01` | GSD's roadmap parser starts phase numbering at 1. The MVP milestone numbers stay as written in the acceptance contract. |
 | Track planning artifacts and run GSD sequentially for this bootstrap | The repository should retain the decisions, verification, and open dependencies. |
 | Use an initial `main` commit containing the supplied files | The bootstrap PR can exercise the checks against the whole scaffold. |
 | Use a storage-only smoke record and read-only provider fixtures | These isolate persistence and platform integration before sync feature work. |
