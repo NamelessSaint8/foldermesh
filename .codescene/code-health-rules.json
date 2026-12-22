@@ -1,0 +1,17 @@
+{
+  "rule_sets": [
+    {
+      "matching_content_path": "**/*",
+      "rules": [],
+      "thresholds": [
+        { "name": "function_cyclomatic_complexity_warning", "value": 7 },
+        { "name": "function_cyclomatic_complexity_alert", "value": 12 },
+        { "name": "function_nesting_depth_warning", "value": 3 },
+        { "name": "function_lines_of_code_warning", "value": 50 },
+        { "name": "function_lines_of_code_alert", "value": 100 },
+        { "name": "file_lines_of_code_for_warning", "value": 450 },
+        { "name": "file_lines_of_code_for_alert", "value": 900 }
+      ]
+    }
+  ]
+}
