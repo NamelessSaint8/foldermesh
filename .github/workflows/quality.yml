@@ -155,10 +155,13 @@ jobs:
       - run: rustup target add aarch64-linux-android x86_64-linux-android
       - run: cargo install cargo-ndk --version 4.1.2 --locked
       - name: Build arm64 and emulator libraries and APKs
+        env:
+          CARGO_PROFILE_DEV_DEBUG: '0'
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
-          cargo ndk -t arm64-v8a -t x86_64 -p 26 clippy --locked -p foldermesh --lib -- -D warnings
-          cargo ndk -t arm64-v8a -t x86_64 -p 26 -o platform/android/build/jniLibs build --locked -p foldermesh --lib
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          cargo ndk -t arm64-v8a -t x86_64 --platform 26 clippy --locked -p foldermesh --lib -- -D warnings
+          cargo ndk -t arm64-v8a -t x86_64 --platform 26 -o platform/android/build/jniLibs build --locked -p foldermesh --lib
           gradle -p platform/android --no-daemon assembleDebug assembleDebugAndroidTest
       - name: Enable KVM for the Android emulator
         run: |
