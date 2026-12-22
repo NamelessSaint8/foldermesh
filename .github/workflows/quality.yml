@@ -147,7 +147,7 @@ jobs:
           mv "$sdk/cmdline-tools/cmdline-tools" "$sdk/cmdline-tools/latest"
           manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
           yes | "$manager" --sdk_root="$sdk" --licenses > /dev/null
-          "$manager" --sdk_root="$sdk" 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.2.12479018' 'platform-tools'
+          "$manager" --sdk_root="$sdk" 'platforms;android-35' 'build-tools;35.0.0' 'ndk;30.0.16248370' 'platform-tools'
           echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
           echo "$sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
@@ -158,8 +158,9 @@ jobs:
         env:
           CARGO_PROFILE_DEV_DEBUG: '0'
         run: |
-          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/30.0.16248370"
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          export ANDROID_D8_JAR="$ANDROID_HOME/build-tools/35.0.0/lib/d8.jar"
           cargo ndk -t arm64-v8a -t x86_64 --platform 26 clippy --locked -p foldermesh --lib -- -D warnings
           cargo ndk -t arm64-v8a -t x86_64 --platform 26 -o platform/android/build/jniLibs build --locked -p foldermesh --lib
           gradle -p platform/android --no-daemon assembleDebug assembleDebugAndroidTest

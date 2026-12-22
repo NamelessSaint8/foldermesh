@@ -10,6 +10,7 @@ targets:
   Foldermesh:
     type: application
     platform: iOS
+    sources: []
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.foldermesh.smoke
@@ -18,10 +19,12 @@ targets:
     dependencies:
       - target: FoldermeshFiles
         embed: true
-    postBuildScripts:
+    postCompileScripts:
       - path: cargo-build.sh
         name: Build Rust executable
         basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)
   FoldermeshFiles:
     type: app-extension
     platform: iOS
