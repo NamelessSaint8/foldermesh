@@ -1,0 +1,15 @@
+/target/
+/platform/android/.gradle/
+/platform/android/build/
+/platform/android/local.properties
+/platform/ios/Foldermesh.xcodeproj/
+/.codex/hooks.json
+/.codex/prompts/
+/.claude/
+/CLAUDE.md
+/.wolf/anatomy*
+/.wolf/memory.md
+/.wolf/skills-manifest.json
+/.wolf/cron-manifest.json
+**/__pycache__/
+/*.hprof
