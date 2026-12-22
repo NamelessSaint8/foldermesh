@@ -49,3 +49,5 @@ fn android_main(app: slint::android::AndroidApp) {
     slint::android::init(app).expect("initialize Slint Android");
     run(&directory).expect("run Foldermesh");
 }
+
+pub mod regression;
